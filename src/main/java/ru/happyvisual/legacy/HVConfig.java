@@ -24,8 +24,22 @@ public final class HVConfig {
     public static boolean useProgressHud = true;
     public static boolean worldTimeHud = false;
     public static int themeIndex = 0;
+    public static int hudScaleIndex = 2;
+    public static int panelOpacityIndex = 3;
 
     private HVConfig() { }
+
+    public static float hudScale() {
+        return 0.8F + clamp(hudScaleIndex, 0, 4) * 0.1F;
+    }
+
+    public static int panelAlpha() {
+        return 112 + clamp(panelOpacityIndex, 0, 4) * 28;
+    }
+
+    private static int clamp(int value, int min, int max) {
+        return Math.max(min, Math.min(max, value));
+    }
 
     public static void load() {
         if (!Files.exists(FILE)) {
@@ -46,7 +60,9 @@ public final class HVConfig {
                 totemsHud = data.totemsHud;
                 useProgressHud = data.useProgressHud;
                 worldTimeHud = data.worldTimeHud;
-                themeIndex = Math.max(0, Math.min(3, data.themeIndex));
+                themeIndex = clamp(data.themeIndex, 0, 3);
+                hudScaleIndex = clamp(data.hudScaleIndex, 0, 4);
+                panelOpacityIndex = clamp(data.panelOpacityIndex, 0, 4);
             }
         } catch (Exception exception) {
             System.err.println("[HappyVisual Legacy] Config read failed: " + exception.getMessage());
@@ -67,6 +83,8 @@ public final class HVConfig {
         data.useProgressHud = useProgressHud;
         data.worldTimeHud = worldTimeHud;
         data.themeIndex = themeIndex;
+        data.hudScaleIndex = hudScaleIndex;
+        data.panelOpacityIndex = panelOpacityIndex;
 
         try {
             Files.createDirectories(FILE.getParent());
@@ -91,5 +109,7 @@ public final class HVConfig {
         boolean useProgressHud = true;
         boolean worldTimeHud = false;
         int themeIndex = 0;
+        int hudScaleIndex = 2;
+        int panelOpacityIndex = 3;
     }
 }

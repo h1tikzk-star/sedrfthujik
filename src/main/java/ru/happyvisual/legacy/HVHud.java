@@ -12,7 +12,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class HVHud {
-    private static final int PANEL = 0xB9101420;
     private static final int WHITE = 0xFFFFFFFF;
     private static final int MUTED = 0xFFB8C2D8;
     private static final int[] ACCENTS = {0xFF72D5FF, 0xFFB68CFF, 0xFF70E0A1, 0xFFFFB86B};
@@ -28,6 +27,10 @@ public final class HVHud {
         if (!HVConfig.hudEnabled || client.player == null || client.world == null || client.options.hudHidden) {
             return;
         }
+
+        float scale = HVConfig.hudScale();
+        matrices.push();
+        matrices.scale(scale, scale, 1.0F);
 
         List<String> info = new ArrayList<String>();
         info.add("HAPPYVISUAL LEGACY");
@@ -83,16 +86,18 @@ public final class HVHud {
         if (HVConfig.useProgressHud) {
             drawUseProgress(client, matrices);
         }
+
+        matrices.pop();
     }
 
     private static int countTotems(MinecraftClient client) {
         int count = 0;
-        for (ItemStack stack : client.player.getInventory().main) {
+        for (ItemStack stack : client.player.inventory.main) {
             if (!stack.isEmpty() && stack.getItem() == Items.TOTEM_OF_UNDYING) {
                 count += stack.getCount();
             }
         }
-        for (ItemStack stack : client.player.getInventory().offHand) {
+        for (ItemStack stack : client.player.inventory.offHand) {
             if (!stack.isEmpty() && stack.getItem() == Items.TOTEM_OF_UNDYING) {
                 count += stack.getCount();
             }
@@ -131,7 +136,7 @@ public final class HVHud {
         if (lines.isEmpty()) {
             return;
         }
-        int x = client.getWindow().getScaledWidth() - 150;
+        int x = scaledWidth(client) - 150;
         int y = 7;
         int width = textWidth(client, lines) + 14;
         int height = lines.size() * 11 + 8;
@@ -155,7 +160,7 @@ public final class HVHud {
             return;
         }
         int x = 7;
-        int y = client.getWindow().getScaledHeight() - lines.size() * 12 - 8;
+        int y = scaledHeight(client) - lines.size() * 12 - 8;
         int width = textWidth(client, lines) + 14;
         int height = lines.size() * 12 + 8;
         panel(matrices, x, y, width, height);
@@ -175,8 +180,8 @@ public final class HVHud {
         int tenths = (elapsed % 20) / 2;
         String line = "ITEM USE: " + seconds + "." + tenths + "s";
         int width = client.textRenderer.getWidth(line) + 16;
-        int x = (client.getWindow().getScaledWidth() - width) / 2;
-        int y = client.getWindow().getScaledHeight() - 72;
+        int x = (scaledWidth(client) - width) / 2;
+        int y = scaledHeight(client) - 72;
         panel(matrices, x, y, width, 22);
         draw(client, matrices, line, x + 8, y + 7, WHITE);
     }
@@ -193,6 +198,14 @@ public final class HVHud {
         return displayedFps;
     }
 
+    private static int scaledWidth(MinecraftClient client) {
+        return (int) (client.getWindow().getScaledWidth() / HVConfig.hudScale());
+    }
+
+    private static int scaledHeight(MinecraftClient client) {
+        return (int) (client.getWindow().getScaledHeight() / HVConfig.hudScale());
+    }
+
     private static int textWidth(MinecraftClient client, List<String> lines) {
         int max = 0;
         for (String line : lines) {
@@ -206,7 +219,9 @@ public final class HVHud {
     }
 
     private static void panel(MatrixStack matrices, int x, int y, int width, int height) {
-        DrawableHelper.fill(matrices, x, y, x + width, y + height, PANEL);
+        int alpha = HVConfig.panelAlpha();
+        int background = (alpha << 24) | 0x00101420;
+        DrawableHelper.fill(matrices, x, y, x + width, y + height, background);
         DrawableHelper.fill(matrices, x, y, x + width, y + 1, accent());
     }
 

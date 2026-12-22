@@ -1,19 +1,51 @@
-# Port status — Fabric 1.16.5
+# HappyVisual Legacy — Fabric 1.16.5
 
-## Inspection
-- The GitHub repository was empty when work started.
-- The uploaded HappyVisual 2.2.2 JAR identifies itself as Fabric for Minecraft 1.21.11 and Java 21+.
-- The JAR contains 1,803 compiled class files plus bundled libraries and resources; it does not contain Java source files.
-- This branch is a clean 1.16.5 compatibility implementation, not a byte-for-byte conversion of the upstream client.
+## What this repository is
 
-## First implementation slice
-- Fabric 1.16.5 project setup with Yarn mappings and Java 8 bytecode target.
+A clean implementation of client-side interface and visual utilities for Minecraft 1.16.5 + Fabric. It is not a binary conversion of HappyVisual 2.2.2. The supplied 2.2.2 JAR targets Minecraft 1.21.11 and contains compiled bytecode rather than source files; this project is being implemented independently against the older Fabric/Yarn APIs.
+
+## Current working implementation
+
+- Fabric Loader project for Minecraft 1.16.5.
 - Right Shift settings screen.
-- HUD toggles and JSON config persistence.
-- FPS, ping, coordinates, keystrokes, armor information, and potion effects.
+- JSON config save/load in the Minecraft config directory.
+- HUD master switch.
+- FPS and server ping.
+- Player coordinates.
+- Self status (health, food and experience level).
+- Totem counter.
+- World clock.
+- Keystrokes.
+- Armor durability panel.
+- Potion effect list and durations.
+- Item-use elapsed timer.
+- Four accent themes.
+- HUD scale selector.
+- HUD panel opacity selector.
 
-## Deliberately excluded from this first slice\nCombat-oriented target tracking, ESP/tracers, hitbox changes, weapon/attack effects, and other features that provide an in-game combat advantage are not included.\n\n## Not ported yet
-The 1.21.11 client contains many additional systems, mixins, render pipelines, shaders, cosmetic models, menus, recording/media features, resource-pack systems, integrations, and UI components. Those require individual compatibility work against 1.16.5. They are not considered ported in this initial slice.
+## Further visual/interface work
 
-## Build validation
-GitHub Actions runs a Gradle build for this branch. A successful CI artifact is required before treating the first slice as installable.
+The following can be implemented independently, but are not yet present in the current build:
+- Searchable category menu and a proper module registry.
+- Config profiles/import/export.
+- HUD drag-and-drop editor and per-element scaling/position persistence.
+- Chat timestamps and visual chat options.
+- Gamma/ambience options.
+- Cosmetic-only particles, emotes and non-combat model customizations.
+- Smooth menu/chat/container transitions.
+- Resource-pack helpers and local config management.
+
+## Not included in this visual-only scope
+
+No automated combat, attack assistance, weapon-use automation, target tracking, ESP/tracers, hitbox manipulation, or combat-focused item switching is included.
+
+## Porting limitations
+
+- The original JAR includes 1,803 compiled class files, 204 mixin classes, 336 UI classes, bundled libraries and many shaders/resources.
+- The 1.21.11 rendering and GUI APIs differ substantially from 1.16.5.
+- JCEF/Discord IPC, media capture, native Windows capture, online social integrations and race integrations require additional external dependencies/services and are not represented by the current implementation.
+- Original proprietary code and resources are not copied into this clean implementation.
+
+## Build
+
+GitHub Actions compiles the Fabric 1.16.5 JAR and uploads it as an artifact when the build workflow succeeds.

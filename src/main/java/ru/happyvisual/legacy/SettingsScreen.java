@@ -15,7 +15,7 @@ public final class SettingsScreen extends Screen {
     protected void init() {
         int left = this.width / 2 - 148;
         int right = this.width / 2 + 8;
-        int y = Math.max(36, this.height / 2 - 76);
+        int y = Math.max(28, (this.height - 180) / 2);
         int step = 22;
 
         addToggle(left, y, "HUD", () -> HVConfig.hudEnabled, value -> HVConfig.hudEnabled = value);
@@ -39,12 +39,20 @@ public final class SettingsScreen extends Screen {
         y += step;
 
         addToggle(left, y, "World time", () -> HVConfig.worldTimeHud, value -> HVConfig.worldTimeHud = value);
-        addButton(new ButtonWidget(right, y, 140, 20,
-                new LiteralText("Theme: " + themeName()), button -> {
+        addCycleButton(right, y, "Theme", themeName(), () -> {
             HVConfig.themeIndex = (HVConfig.themeIndex + 1) % 4;
-            button.setMessage(new LiteralText("Theme: " + themeName()));
-            HVConfig.save();
-        }));
+            return themeName();
+        });
+        y += step;
+
+        addCycleButton(left, y, "HUD scale", scaleName(), () -> {
+            HVConfig.hudScaleIndex = (HVConfig.hudScaleIndex + 1) % 5;
+            return scaleName();
+        });
+        addCycleButton(right, y, "Panel opacity", opacityName(), () -> {
+            HVConfig.panelOpacityIndex = (HVConfig.panelOpacityIndex + 1) % 5;
+            return opacityName();
+        });
         y += step + 3;
 
         addButton(new ButtonWidget(this.width / 2 - 70, y, 140, 20,
@@ -64,6 +72,15 @@ public final class SettingsScreen extends Screen {
         addButton(button);
     }
 
+    private void addCycleButton(int x, int y, String name, String value, ValueCycle cycle) {
+        ButtonWidget button = new ButtonWidget(x, y, 140, 20,
+                new LiteralText(name + ": " + value), widget -> {
+            widget.setMessage(new LiteralText(name + ": " + cycle.next()));
+            HVConfig.save();
+        });
+        addButton(button);
+    }
+
     private Text label(String name, boolean enabled) {
         return new LiteralText(name + ": " + (enabled ? "ON" : "OFF"));
     }
@@ -75,6 +92,14 @@ public final class SettingsScreen extends Screen {
             case 3: return "Amber";
             default: return "Cyan";
         }
+    }
+
+    private String scaleName() {
+        return Math.round(HVConfig.hudScale() * 100.0F) + "%";
+    }
+
+    private String opacityName() {
+        return Math.round(HVConfig.panelAlpha() * 100.0F / 255.0F) + "%";
     }
 
     @Override
@@ -93,4 +118,5 @@ public final class SettingsScreen extends Screen {
 
     private interface Getter { boolean get(); }
     private interface Setter { void set(boolean value); }
+    private interface ValueCycle { String next(); }
 }
