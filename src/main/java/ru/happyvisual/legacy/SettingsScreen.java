@@ -1,5 +1,6 @@
 package ru.happyvisual.legacy;
 
+import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.util.math.MatrixStack;
@@ -15,7 +16,7 @@ public final class SettingsScreen extends Screen {
     protected void init() {
         int left = this.width / 2 - 148;
         int right = this.width / 2 + 8;
-        int y = Math.max(28, (this.height - 230) / 2);
+        int y = Math.max(28, (this.height - 270) / 2);
         int step = 22;
 
         addToggle(left, y, "HUD", () -> HVConfig.hudEnabled, value -> HVConfig.hudEnabled = value);
@@ -43,6 +44,14 @@ public final class SettingsScreen extends Screen {
             HVConfig.themeIndex = (HVConfig.themeIndex + 1) % 4;
             return themeName();
         });
+        y += step;
+
+        addToggle(left, y, "Direction", () -> HVConfig.directionHud, value -> HVConfig.directionHud = value);
+        addToggle(right, y, "Speed", () -> HVConfig.speedHud, value -> HVConfig.speedHud = value);
+        y += step;
+
+        addToggle(left, y, "Held item", () -> HVConfig.heldItemHud, value -> HVConfig.heldItemHud = value);
+        addToggle(right, y, "Fullbright", () -> HVConfig.fullBright, value -> HVConfig.fullBright = value);
         y += step;
 
         addCycleButton(left, y, "HUD scale", scaleName(), () -> {
@@ -108,9 +117,23 @@ public final class SettingsScreen extends Screen {
         return Math.round(HVConfig.panelAlpha() * 100.0F / 255.0F) + "%";
     }
 
+    private void renderParticles(MatrixStack matrices) {
+        if (!HVConfig.menuParticles) return;
+        long time = System.currentTimeMillis();
+        for (int i = 0; i < 32; i++) {
+            double phase = time / (1100.0 + (i % 5) * 170.0) + i * 2.399963;
+            int x = (int) ((i * 83 + Math.sin(phase) * 28 + this.width) % this.width);
+            int y = (int) ((i * 47 + Math.cos(phase * 0.8) * 22 + this.height) % this.height);
+            int alpha = 45 + (i * 7 % 80);
+            int color = (alpha << 24) | (HVHud.accent() & 0x00FFFFFF);
+            DrawableHelper.fill(matrices, x, y, x + 2, y + 2, color);
+        }
+    }
+
     @Override
     public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
         renderBackground(matrices);
+        renderParticles(matrices);
         super.render(matrices, mouseX, mouseY, delta);
         textRenderer.drawWithShadow(matrices, "Right Shift — HappyVisual Legacy",
                 this.width / 2.0F - 82, 12, 0xFFFFFFFF);

@@ -19,6 +19,7 @@ public final class HappyVisualClient implements ClientModInitializer {
                 GLFW.GLFW_KEY_RIGHT_SHIFT, "category.happyvisual_legacy"
         ));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            HVEffects.tick(client);
             while (menuKey.wasPressed()) client.openScreen(new SettingsScreen());
         });
         HudRenderCallback.EVENT.register(HVHud::render);

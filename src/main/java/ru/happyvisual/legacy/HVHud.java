@@ -7,6 +7,7 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.util.math.Vec3d;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -49,15 +50,9 @@ public final class HVHud {
             int keysY = HVConfig.panelY("keys", mainY + mainHeight + 7);
             drawKeys(client, matrices, keysX, keysY);
         }
-        if (HVConfig.armorHud) {
-            drawArmor(client, matrices);
-        }
-        if (HVConfig.potionHud) {
-            drawPotions(client, matrices);
-        }
-        if (HVConfig.useProgressHud) {
-            drawUseProgress(client, matrices);
-        }
+        if (HVConfig.armorHud) drawArmor(client, matrices);
+        if (HVConfig.potionHud) drawPotions(client, matrices);
+        if (HVConfig.useProgressHud) drawUseProgress(client, matrices);
 
         matrices.pop();
     }
@@ -66,9 +61,7 @@ public final class HVHud {
         List<String> info = new ArrayList<String>();
         info.add("HAPPYVISUAL LEGACY");
 
-        if (HVConfig.fps) {
-            info.add("FPS: " + currentFps());
-        }
+        if (HVConfig.fps) info.add("FPS: " + currentFps());
         if (HVConfig.ping) {
             PlayerListEntry entry = client.getNetworkHandler() == null ? null
                     : client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
@@ -84,14 +77,33 @@ public final class HVHud {
                     client.player.getHungerManager().getFoodLevel(),
                     client.player.experienceLevel));
         }
-        if (HVConfig.totemsHud) {
-            info.add("TOTEMS: " + countTotems(client));
-        }
+        if (HVConfig.totemsHud) info.add("TOTEMS: " + countTotems(client));
         if (HVConfig.worldTimeHud) {
             long time = client.world.getTimeOfDay() % 24000L;
             long hours = (time / 1000L + 6L) % 24L;
             long minutes = (time % 1000L) * 60L / 1000L;
             info.add(String.format("WORLD: %02d:%02d", hours, minutes));
+        }
+        if (HVConfig.directionHud) {
+            info.add("FACING: " + client.player.getHorizontalFacing().toString().toUpperCase());
+        }
+        if (HVConfig.speedHud) {
+            Vec3d velocity = client.player.getVelocity();
+            double speed = Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z) * 20.0;
+            info.add(String.format("SPEED: %.1f m/s", speed));
+        }
+        if (HVConfig.heldItemHud) {
+            ItemStack held = client.player.getMainHandStack();
+            if (held.isEmpty()) {
+                info.add("HAND: EMPTY");
+            } else {
+                String heldName = held.getName().getString();
+                if (held.isDamageable()) {
+                    int remaining = Math.max(0, held.getMaxDamage() - held.getDamage());
+                    heldName += " (" + remaining + "/" + held.getMaxDamage() + ")";
+                }
+                info.add("HAND: " + heldName);
+            }
         }
         return info;
     }
