@@ -7,38 +7,89 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 
 public final class SettingsScreen extends Screen {
-    public SettingsScreen() { super(new LiteralText("HappyVisual Legacy")); }
+    public SettingsScreen() {
+        super(new LiteralText("HappyVisual Legacy"));
+    }
 
     @Override
     protected void init() {
-        int x=this.width/2-100, y=Math.max(24,this.height/2-100), step=22;
-        addToggle(x,y,"HUD",()->HVConfig.hudEnabled,v->HVConfig.hudEnabled=v); y+=step;
-        addToggle(x,y,"FPS",()->HVConfig.fps,v->HVConfig.fps=v); y+=step;
-        addToggle(x,y,"Ping",()->HVConfig.ping,v->HVConfig.ping=v); y+=step;
-        addToggle(x,y,"Coordinates",()->HVConfig.coordinates,v->HVConfig.coordinates=v); y+=step;
-        addToggle(x,y,"Keystrokes",()->HVConfig.keystrokes,v->HVConfig.keystrokes=v); y+=step;
-        addToggle(x,y,"Armor HUD",()->HVConfig.armorHud,v->HVConfig.armorHud=v); y+=step;
-        addToggle(x,y,"Potion HUD",()->HVConfig.potionHud,v->HVConfig.potionHud=v); y+=step;
-        addButton(new ButtonWidget(x,Math.min(this.height-26,y+2),200,20,new LiteralText("Save and close"),b->{
-            HVConfig.save(); this.client.openScreen(null);
+        int left = this.width / 2 - 148;
+        int right = this.width / 2 + 8;
+        int y = Math.max(36, this.height / 2 - 76);
+        int step = 22;
+
+        addToggle(left, y, "HUD", () -> HVConfig.hudEnabled, value -> HVConfig.hudEnabled = value);
+        addToggle(right, y, "FPS", () -> HVConfig.fps, value -> HVConfig.fps = value);
+        y += step;
+
+        addToggle(left, y, "Ping", () -> HVConfig.ping, value -> HVConfig.ping = value);
+        addToggle(right, y, "Coordinates", () -> HVConfig.coordinates, value -> HVConfig.coordinates = value);
+        y += step;
+
+        addToggle(left, y, "Keystrokes", () -> HVConfig.keystrokes, value -> HVConfig.keystrokes = value);
+        addToggle(right, y, "Armor HUD", () -> HVConfig.armorHud, value -> HVConfig.armorHud = value);
+        y += step;
+
+        addToggle(left, y, "Potion HUD", () -> HVConfig.potionHud, value -> HVConfig.potionHud = value);
+        addToggle(right, y, "Self status", () -> HVConfig.selfStatusHud, value -> HVConfig.selfStatusHud = value);
+        y += step;
+
+        addToggle(left, y, "Totem counter", () -> HVConfig.totemsHud, value -> HVConfig.totemsHud = value);
+        addToggle(right, y, "Item use timer", () -> HVConfig.useProgressHud, value -> HVConfig.useProgressHud = value);
+        y += step;
+
+        addToggle(left, y, "World time", () -> HVConfig.worldTimeHud, value -> HVConfig.worldTimeHud = value);
+        addButton(new ButtonWidget(right, y, 140, 20,
+                new LiteralText("Theme: " + themeName()), button -> {
+            HVConfig.themeIndex = (HVConfig.themeIndex + 1) % 4;
+            button.setMessage(new LiteralText("Theme: " + themeName()));
+            HVConfig.save();
+        }));
+        y += step + 3;
+
+        addButton(new ButtonWidget(this.width / 2 - 70, y, 140, 20,
+                new LiteralText("Save and close"), button -> {
+            HVConfig.save();
+            this.client.openScreen(null);
         }));
     }
 
-    private void addToggle(int x,int y,String name,Getter getter,Setter setter) {
-        ButtonWidget b = new ButtonWidget(x,y,200,20,label(name,getter.get()),button->{
-            boolean next=!getter.get(); setter.set(next); button.setMessage(label(name,next)); HVConfig.save();
+    private void addToggle(int x, int y, String name, Getter getter, Setter setter) {
+        ButtonWidget button = new ButtonWidget(x, y, 140, 20, label(name, getter.get()), widget -> {
+            boolean next = !getter.get();
+            setter.set(next);
+            widget.setMessage(label(name, next));
+            HVConfig.save();
         });
-        addButton(b);
+        addButton(button);
     }
-    private Text label(String name,boolean enabled) { return new LiteralText(name+": "+(enabled?"ON":"OFF")); }
+
+    private Text label(String name, boolean enabled) {
+        return new LiteralText(name + ": " + (enabled ? "ON" : "OFF"));
+    }
+
+    private String themeName() {
+        switch (HVConfig.themeIndex) {
+            case 1: return "Violet";
+            case 2: return "Green";
+            case 3: return "Amber";
+            default: return "Cyan";
+        }
+    }
 
     @Override
-    public void render(MatrixStack matrices,int mouseX,int mouseY,float delta) {
+    public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
         renderBackground(matrices);
-        super.render(matrices,mouseX,mouseY,delta);
-        textRenderer.drawWithShadow(matrices,"Right Shift - open this menu",this.width/2.0F-82,12,0xFFFFFFFF);
+        super.render(matrices, mouseX, mouseY, delta);
+        textRenderer.drawWithShadow(matrices, "Right Shift — HappyVisual Legacy",
+                this.width / 2.0F - 82, 12, 0xFFFFFFFF);
     }
-    @Override public void onClose() { HVConfig.save(); super.onClose(); }
+
+    @Override
+    public void onClose() {
+        HVConfig.save();
+        super.onClose();
+    }
 
     private interface Getter { boolean get(); }
     private interface Setter { void set(boolean value); }
