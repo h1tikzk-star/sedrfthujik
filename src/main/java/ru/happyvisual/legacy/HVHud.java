@@ -4,8 +4,6 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.network.PlayerListEntry;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.item.ItemStack;
 import java.util.ArrayList;
@@ -26,13 +24,11 @@ public final class HVHud {
             info.add("PING: "+(entry==null?"—":entry.getLatency()+" ms"));
         }
         if(HVConfig.coordinates) info.add(String.format("XYZ: %.1f  %.1f  %.1f",c.player.getX(),c.player.getY(),c.player.getZ()));
-        if(HVConfig.cps) info.add("CPS: "+ClickTracker.getLeftCps()+" | "+ClickTracker.getRightCps());
         int x=7,y=7,w=textWidth(c,info)+16,h=info.size()*11+10;
         panel(matrices,x,y,w,h);
         int yy=y+6;
         for(int i=0;i<info.size();i++){ draw(c,matrices,info.get(i),x+8,yy,i==0?ACCENT:WHITE); yy+=11; }
         if(HVConfig.keystrokes) drawKeys(c,matrices,7,y+h+7);
-        if(HVConfig.targetInfo) drawTarget(c,matrices);
         if(HVConfig.armorHud) drawArmor(c,matrices);
         if(HVConfig.potionHud) drawPotions(c,matrices);
     }
@@ -44,16 +40,6 @@ public final class HVHud {
         draw(c,m,"JUMP "+(c.options.keyJump.isPressed()?"ON":"OFF"),x+17,y+35,MUTED);
     }
     private static String key(boolean pressed,String name){return pressed?"["+name+"]":name;}
-
-    private static void drawTarget(MinecraftClient c,MatrixStack m) {
-        Entity target=c.targetedEntity;
-        if(!(target instanceof LivingEntity)||target==c.player) return;
-        LivingEntity e=(LivingEntity)target;
-        String name=e.getName().getString();
-        String health=String.format("HP: %.1f / %.1f",e.getHealth(),e.getMaxHealth());
-        int x=c.getWindow().getScaledWidth()-150,y=c.getWindow().getScaledHeight()-56;
-        panel(m,x,y,143,43); draw(c,m,name,x+7,y+6,ACCENT); draw(c,m,health,x+7,y+22,WHITE);
-    }
 
     private static void drawArmor(MinecraftClient c,MatrixStack m) {
         List<String> lines=new ArrayList<String>();
