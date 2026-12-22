@@ -20,7 +20,7 @@ public final class HVHud {
         if (!HVConfig.hudEnabled || c.player==null || c.world==null || c.options.hudHidden) return;
         List<String> info=new ArrayList<String>();
         info.add("HAPPYVISUAL LEGACY");
-        if(HVConfig.fps) info.add("FPS: "+MinecraftClient.getCurrentFps());
+        if(HVConfig.fps) info.add("FPS: "+currentFps());
         if(HVConfig.ping) {
             PlayerListEntry entry=c.getNetworkHandler()==null?null:c.getNetworkHandler().getPlayerListEntry(c.player.getUuid());
             info.add("PING: "+(entry==null?"—":entry.getLatency()+" ms"));
@@ -79,6 +79,22 @@ public final class HVHud {
         int x=7,y=c.getWindow().getScaledHeight()-lines.size()*12-8,w=textWidth(c,lines)+14,h=lines.size()*12+8;
         panel(m,x,y,w,h); int yy=y+5;
         for(String line:lines){draw(c,m,line,x+7,yy,MUTED);yy+=12;}
+    }
+
+    private static long fpsWindowStart = System.currentTimeMillis();
+    private static int fpsFrames = 0;
+    private static int displayedFps = 0;
+
+    private static int currentFps() {
+        long now = System.currentTimeMillis();
+        fpsFrames++;
+        long elapsed = now - fpsWindowStart;
+        if (elapsed >= 1000L) {
+            displayedFps = (int) (fpsFrames * 1000L / elapsed);
+            fpsFrames = 0;
+            fpsWindowStart = now;
+        }
+        return displayedFps;
     }
 
     private static int textWidth(MinecraftClient c,List<String> lines) {
