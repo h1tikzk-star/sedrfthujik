@@ -10,9 +10,9 @@
 - Fabric 1.16.5 project setup with Yarn mappings and Java 8 bytecode target.
 - Right Shift settings screen.
 - HUD toggles and JSON config persistence.
-- FPS, ping, coordinates, CPS, keystrokes, target information, armor information, and potion effects.
+- FPS, ping, coordinates, keystrokes, armor information, and potion effects.
 
-## Not ported yet
+## Deliberately excluded from this first slice\nCombat-oriented target tracking, ESP/tracers, hitbox changes, weapon/attack effects, and other features that provide an in-game combat advantage are not included.\n\n## Not ported yet
 The 1.21.11 client contains many additional systems, mixins, render pipelines, shaders, cosmetic models, menus, recording/media features, resource-pack systems, integrations, and UI components. Those require individual compatibility work against 1.16.5. They are not considered ported in this initial slice.
 
 ## Build validation
