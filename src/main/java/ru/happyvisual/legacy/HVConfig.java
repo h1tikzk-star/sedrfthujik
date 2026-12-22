@@ -7,9 +7,11 @@ import java.io.Reader;
 import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 
 public final class HVConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final Path ROOT = FabricLoader.getInstance().getConfigDir().resolve("happyvisual-legacy");
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("happyvisual-legacy.json");
 
     public static boolean hudEnabled = true;
@@ -27,6 +29,12 @@ public final class HVConfig {
     public static int hudScaleIndex = 2;
     public static int panelOpacityIndex = 3;
 
+    public static int mainHudX = 7, mainHudY = 7;
+    public static int keysHudX = -1, keysHudY = -1;
+    public static int armorHudX = -1, armorHudY = -1;
+    public static int potionHudX = -1, potionHudY = -1;
+    public static int useHudX = -1, useHudY = -1;
+
     private HVConfig() { }
 
     public static float hudScale() {
@@ -39,6 +47,50 @@ public final class HVConfig {
 
     private static int clamp(int value, int min, int max) {
         return Math.max(min, Math.min(max, value));
+    }
+
+    public static int panelX(String id, int fallback) {
+        switch (id) {
+            case "main": return mainHudX < 0 ? fallback : mainHudX;
+            case "keys": return keysHudX < 0 ? fallback : keysHudX;
+            case "armor": return armorHudX < 0 ? fallback : armorHudX;
+            case "potions": return potionHudX < 0 ? fallback : potionHudX;
+            case "use": return useHudX < 0 ? fallback : useHudX;
+            default: return fallback;
+        }
+    }
+
+    public static int panelY(String id, int fallback) {
+        switch (id) {
+            case "main": return mainHudY < 0 ? fallback : mainHudY;
+            case "keys": return keysHudY < 0 ? fallback : keysHudY;
+            case "armor": return armorHudY < 0 ? fallback : armorHudY;
+            case "potions": return potionHudY < 0 ? fallback : potionHudY;
+            case "use": return useHudY < 0 ? fallback : useHudY;
+            default: return fallback;
+        }
+    }
+
+    public static void setPanelPosition(String id, int x, int y) {
+        switch (id) {
+            case "main": mainHudX = x; mainHudY = y; break;
+            case "keys": keysHudX = x; keysHudY = y; break;
+            case "armor": armorHudX = x; armorHudY = y; break;
+            case "potions": potionHudX = x; potionHudY = y; break;
+            case "use": useHudX = x; useHudY = y; break;
+        }
+        save();
+    }
+
+    public static void resetPanelPosition(String id) {
+        switch (id) {
+            case "main": mainHudX = 7; mainHudY = 7; break;
+            case "keys": keysHudX = -1; keysHudY = -1; break;
+            case "armor": armorHudX = -1; armorHudY = -1; break;
+            case "potions": potionHudX = -1; potionHudY = -1; break;
+            case "use": useHudX = -1; useHudY = -1; break;
+        }
+        save();
     }
 
     public static void load() {
@@ -63,6 +115,16 @@ public final class HVConfig {
                 themeIndex = clamp(data.themeIndex, 0, 3);
                 hudScaleIndex = clamp(data.hudScaleIndex, 0, 4);
                 panelOpacityIndex = clamp(data.panelOpacityIndex, 0, 4);
+                mainHudX = data.mainHudX;
+                mainHudY = data.mainHudY;
+                keysHudX = data.keysHudX;
+                keysHudY = data.keysHudY;
+                armorHudX = data.armorHudX;
+                armorHudY = data.armorHudY;
+                potionHudX = data.potionHudX;
+                potionHudY = data.potionHudY;
+                useHudX = data.useHudX;
+                useHudY = data.useHudY;
             }
         } catch (Exception exception) {
             System.err.println("[HappyVisual Legacy] Config read failed: " + exception.getMessage());
@@ -85,6 +147,16 @@ public final class HVConfig {
         data.themeIndex = themeIndex;
         data.hudScaleIndex = hudScaleIndex;
         data.panelOpacityIndex = panelOpacityIndex;
+        data.mainHudX = mainHudX;
+        data.mainHudY = mainHudY;
+        data.keysHudX = keysHudX;
+        data.keysHudY = keysHudY;
+        data.armorHudX = armorHudX;
+        data.armorHudY = armorHudY;
+        data.potionHudX = potionHudX;
+        data.potionHudY = potionHudY;
+        data.useHudX = useHudX;
+        data.useHudY = useHudY;
 
         try {
             Files.createDirectories(FILE.getParent());
@@ -93,6 +165,34 @@ public final class HVConfig {
             }
         } catch (Exception exception) {
             System.err.println("[HappyVisual Legacy] Config save failed: " + exception.getMessage());
+        }
+    }
+
+    public static boolean saveProfile(int slot) {
+        if (slot < 1 || slot > 3) return false;
+        try {
+            save();
+            Path target = ROOT.resolve("profiles").resolve("profile-" + slot + ".json");
+            Files.createDirectories(target.getParent());
+            Files.copy(FILE, target, StandardCopyOption.REPLACE_EXISTING);
+            return true;
+        } catch (Exception exception) {
+            System.err.println("[HappyVisual Legacy] Profile save failed: " + exception.getMessage());
+            return false;
+        }
+    }
+
+    public static boolean loadProfile(int slot) {
+        if (slot < 1 || slot > 3) return false;
+        Path source = ROOT.resolve("profiles").resolve("profile-" + slot + ".json");
+        if (!Files.exists(source)) return false;
+        try {
+            Files.copy(source, FILE, StandardCopyOption.REPLACE_EXISTING);
+            load();
+            return true;
+        } catch (Exception exception) {
+            System.err.println("[HappyVisual Legacy] Profile load failed: " + exception.getMessage());
+            return false;
         }
     }
 
@@ -111,5 +211,10 @@ public final class HVConfig {
         int themeIndex = 0;
         int hudScaleIndex = 2;
         int panelOpacityIndex = 3;
+        int mainHudX = 7, mainHudY = 7;
+        int keysHudX = -1, keysHudY = -1;
+        int armorHudX = -1, armorHudY = -1;
+        int potionHudX = -1, potionHudY = -1;
+        int useHudX = -1, useHudY = -1;
     }
 }

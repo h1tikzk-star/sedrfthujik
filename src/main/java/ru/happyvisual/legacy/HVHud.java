@@ -32,6 +32,37 @@ public final class HVHud {
         matrices.push();
         matrices.scale(scale, scale, 1.0F);
 
+        List<String> info = mainInfo(client);
+        int mainWidth = textWidth(client, info) + 16;
+        int mainHeight = info.size() * 11 + 10;
+        int mainX = HVConfig.panelX("main", 7);
+        int mainY = HVConfig.panelY("main", 7);
+        panel(matrices, mainX, mainY, mainWidth, mainHeight);
+        int textY = mainY + 6;
+        for (int i = 0; i < info.size(); i++) {
+            draw(client, matrices, info.get(i), mainX + 8, textY, i == 0 ? accent() : WHITE);
+            textY += 11;
+        }
+
+        if (HVConfig.keystrokes) {
+            int keysX = HVConfig.panelX("keys", 7);
+            int keysY = HVConfig.panelY("keys", mainY + mainHeight + 7);
+            drawKeys(client, matrices, keysX, keysY);
+        }
+        if (HVConfig.armorHud) {
+            drawArmor(client, matrices);
+        }
+        if (HVConfig.potionHud) {
+            drawPotions(client, matrices);
+        }
+        if (HVConfig.useProgressHud) {
+            drawUseProgress(client, matrices);
+        }
+
+        matrices.pop();
+    }
+
+    private static List<String> mainInfo(MinecraftClient client) {
         List<String> info = new ArrayList<String>();
         info.add("HAPPYVISUAL LEGACY");
 
@@ -62,45 +93,66 @@ public final class HVHud {
             long minutes = (time % 1000L) * 60L / 1000L;
             info.add(String.format("WORLD: %02d:%02d", hours, minutes));
         }
+        return info;
+    }
 
-        int x = 7;
-        int y = 7;
-        int width = textWidth(client, info) + 16;
-        int height = info.size() * 11 + 10;
-        panel(matrices, x, y, width, height);
-        int textY = y + 6;
-        for (int i = 0; i < info.size(); i++) {
-            draw(client, matrices, info.get(i), x + 8, textY, i == 0 ? accent() : WHITE);
-            textY += 11;
-        }
+    public static List<Panel> editorPanels(MinecraftClient client) {
+        List<Panel> result = new ArrayList<Panel>();
+        if (client == null || client.player == null || client.world == null) return result;
 
-        if (HVConfig.keystrokes) {
-            drawKeys(client, matrices, 7, y + height + 7);
-        }
-        if (HVConfig.armorHud) {
-            drawArmor(client, matrices);
-        }
-        if (HVConfig.potionHud) {
-            drawPotions(client, matrices);
-        }
-        if (HVConfig.useProgressHud) {
-            drawUseProgress(client, matrices);
-        }
+        List<String> info = mainInfo(client);
+        int mainW = textWidth(client, info) + 16;
+        int mainH = info.size() * 11 + 10;
+        int mainX = HVConfig.panelX("main", 7);
+        int mainY = HVConfig.panelY("main", 7);
+        result.add(new Panel("main", "Main HUD", mainX, mainY, mainW, mainH));
 
-        matrices.pop();
+        int keysX = HVConfig.panelX("keys", 7);
+        int keysY = HVConfig.panelY("keys", mainY + mainH + 7);
+        result.add(new Panel("keys", "Keystrokes", keysX, keysY, 92, 52));
+
+        List<String> armor = armorLines(client);
+        int armorW = Math.max(112, textWidth(client, armor) + 14);
+        int armorH = Math.max(30, armor.size() * 11 + 8);
+        int armorX = HVConfig.panelX("armor", scaledWidth(client) - 150);
+        int armorY = HVConfig.panelY("armor", 7);
+        result.add(new Panel("armor", "Armor HUD", armorX, armorY, armorW, armorH));
+
+        List<String> potions = potionLines(client);
+        int potionW = Math.max(112, textWidth(client, potions) + 14);
+        int potionH = Math.max(30, potions.size() * 12 + 8);
+        int potionX = HVConfig.panelX("potions", 7);
+        int potionY = HVConfig.panelY("potions", scaledHeight(client) - potionH - 8);
+        result.add(new Panel("potions", "Potion HUD", potionX, potionY, potionW, potionH));
+
+        int useX = HVConfig.panelX("use", (scaledWidth(client) - 132) / 2);
+        int useY = HVConfig.panelY("use", scaledHeight(client) - 72);
+        result.add(new Panel("use", "Item use timer", useX, useY, 132, 22));
+        return result;
+    }
+
+    public static final class Panel {
+        public final String id;
+        public final String title;
+        public final int x, y, width, height;
+
+        public Panel(String id, String title, int x, int y, int width, int height) {
+            this.id = id;
+            this.title = title;
+            this.x = x;
+            this.y = y;
+            this.width = width;
+            this.height = height;
+        }
     }
 
     private static int countTotems(MinecraftClient client) {
         int count = 0;
         for (ItemStack stack : client.player.inventory.main) {
-            if (!stack.isEmpty() && stack.getItem() == Items.TOTEM_OF_UNDYING) {
-                count += stack.getCount();
-            }
+            if (!stack.isEmpty() && stack.getItem() == Items.TOTEM_OF_UNDYING) count += stack.getCount();
         }
         for (ItemStack stack : client.player.inventory.offHand) {
-            if (!stack.isEmpty() && stack.getItem() == Items.TOTEM_OF_UNDYING) {
-                count += stack.getCount();
-            }
+            if (!stack.isEmpty() && stack.getItem() == Items.TOTEM_OF_UNDYING) count += stack.getCount();
         }
         return count;
     }
@@ -121,8 +173,9 @@ public final class HVHud {
         return pressed ? "[" + name + "]" : name;
     }
 
-    private static void drawArmor(MinecraftClient client, MatrixStack matrices) {
+    private static List<String> armorLines(MinecraftClient client) {
         List<String> lines = new ArrayList<String>();
+        if (client.player == null) return lines;
         for (ItemStack stack : client.player.getArmorItems()) {
             if (!stack.isEmpty()) {
                 String name = stack.getName().getString();
@@ -133,13 +186,16 @@ public final class HVHud {
                 lines.add(name);
             }
         }
-        if (lines.isEmpty()) {
-            return;
-        }
-        int x = scaledWidth(client) - 150;
-        int y = 7;
+        return lines;
+    }
+
+    private static void drawArmor(MinecraftClient client, MatrixStack matrices) {
+        List<String> lines = armorLines(client);
+        if (lines.isEmpty()) return;
         int width = textWidth(client, lines) + 14;
         int height = lines.size() * 11 + 8;
+        int x = HVConfig.panelX("armor", scaledWidth(client) - 150);
+        int y = HVConfig.panelY("armor", 7);
         panel(matrices, x, y, width, height);
         int textY = y + 5;
         for (String line : lines) {
@@ -148,21 +204,25 @@ public final class HVHud {
         }
     }
 
-    private static void drawPotions(MinecraftClient client, MatrixStack matrices) {
+    private static List<String> potionLines(MinecraftClient client) {
         List<String> lines = new ArrayList<String>();
+        if (client.player == null) return lines;
         for (StatusEffectInstance effect : client.player.getStatusEffects()) {
             String name = effect.getEffectType().getName().getString();
             int seconds = Math.max(0, effect.getDuration() / 20);
             lines.add(name + " " + (effect.getAmplifier() + 1) + " ("
                     + (seconds / 60) + ":" + String.format("%02d", seconds % 60) + ")");
         }
-        if (lines.isEmpty()) {
-            return;
-        }
-        int x = 7;
-        int y = scaledHeight(client) - lines.size() * 12 - 8;
+        return lines;
+    }
+
+    private static void drawPotions(MinecraftClient client, MatrixStack matrices) {
+        List<String> lines = potionLines(client);
+        if (lines.isEmpty()) return;
         int width = textWidth(client, lines) + 14;
         int height = lines.size() * 12 + 8;
+        int x = HVConfig.panelX("potions", 7);
+        int y = HVConfig.panelY("potions", scaledHeight(client) - height - 8);
         panel(matrices, x, y, width, height);
         int textY = y + 5;
         for (String line : lines) {
@@ -172,16 +232,14 @@ public final class HVHud {
     }
 
     private static void drawUseProgress(MinecraftClient client, MatrixStack matrices) {
-        if (!client.player.isUsingItem()) {
-            return;
-        }
+        if (!client.player.isUsingItem()) return;
         int elapsed = Math.max(0, client.player.getItemUseTime());
         int seconds = elapsed / 20;
         int tenths = (elapsed % 20) / 2;
         String line = "ITEM USE: " + seconds + "." + tenths + "s";
         int width = client.textRenderer.getWidth(line) + 16;
-        int x = (scaledWidth(client) - width) / 2;
-        int y = scaledHeight(client) - 72;
+        int x = HVConfig.panelX("use", (scaledWidth(client) - width) / 2);
+        int y = HVConfig.panelY("use", scaledHeight(client) - 72);
         panel(matrices, x, y, width, 22);
         draw(client, matrices, line, x + 8, y + 7, WHITE);
     }
@@ -208,17 +266,15 @@ public final class HVHud {
 
     private static int textWidth(MinecraftClient client, List<String> lines) {
         int max = 0;
-        for (String line : lines) {
-            max = Math.max(max, client.textRenderer.getWidth(line));
-        }
+        for (String line : lines) max = Math.max(max, client.textRenderer.getWidth(line));
         return max;
     }
 
-    private static int accent() {
+    public static int accent() {
         return ACCENTS[Math.max(0, Math.min(ACCENTS.length - 1, HVConfig.themeIndex))];
     }
 
-    private static void panel(MatrixStack matrices, int x, int y, int width, int height) {
+    public static void panel(MatrixStack matrices, int x, int y, int width, int height) {
         int alpha = HVConfig.panelAlpha();
         int background = (alpha << 24) | 0x00101420;
         DrawableHelper.fill(matrices, x, y, x + width, y + height, background);

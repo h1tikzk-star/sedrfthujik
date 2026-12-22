@@ -15,7 +15,7 @@ public final class SettingsScreen extends Screen {
     protected void init() {
         int left = this.width / 2 - 148;
         int right = this.width / 2 + 8;
-        int y = Math.max(28, (this.height - 180) / 2);
+        int y = Math.max(28, (this.height - 230) / 2);
         int step = 22;
 
         addToggle(left, y, "HUD", () -> HVConfig.hudEnabled, value -> HVConfig.hudEnabled = value);
@@ -53,6 +53,12 @@ public final class SettingsScreen extends Screen {
             HVConfig.panelOpacityIndex = (HVConfig.panelOpacityIndex + 1) % 5;
             return opacityName();
         });
+        y += step;
+
+        addButton(new ButtonWidget(left, y, 140, 20, new LiteralText("Edit HUD"), button ->
+                this.client.openScreen(new HudEditorScreen())));
+        addButton(new ButtonWidget(right, y, 140, 20, new LiteralText("Profiles"), button ->
+                this.client.openScreen(new ConfigProfilesScreen())));
         y += step + 3;
 
         addButton(new ButtonWidget(this.width / 2 - 70, y, 140, 20,
