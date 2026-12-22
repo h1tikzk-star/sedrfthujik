@@ -19,6 +19,11 @@ public final class HVConfig {
     public static boolean keystrokes = true;
     public static boolean armorHud = true;
     public static boolean potionHud = true;
+    public static boolean selfStatusHud = true;
+    public static boolean totemsHud = true;
+    public static boolean useProgressHud = true;
+    public static boolean worldTimeHud = false;
+    public static int themeIndex = 0;
 
     private HVConfig() { }
 
@@ -37,6 +42,11 @@ public final class HVConfig {
                 keystrokes = data.keystrokes;
                 armorHud = data.armorHud;
                 potionHud = data.potionHud;
+                selfStatusHud = data.selfStatusHud;
+                totemsHud = data.totemsHud;
+                useProgressHud = data.useProgressHud;
+                worldTimeHud = data.worldTimeHud;
+                themeIndex = Math.max(0, Math.min(3, data.themeIndex));
             }
         } catch (Exception exception) {
             System.err.println("[HappyVisual Legacy] Config read failed: " + exception.getMessage());
@@ -52,6 +62,11 @@ public final class HVConfig {
         data.keystrokes = keystrokes;
         data.armorHud = armorHud;
         data.potionHud = potionHud;
+        data.selfStatusHud = selfStatusHud;
+        data.totemsHud = totemsHud;
+        data.useProgressHud = useProgressHud;
+        data.worldTimeHud = worldTimeHud;
+        data.themeIndex = themeIndex;
 
         try {
             Files.createDirectories(FILE.getParent());
@@ -71,5 +86,10 @@ public final class HVConfig {
         boolean keystrokes = true;
         boolean armorHud = true;
         boolean potionHud = true;
+        boolean selfStatusHud = true;
+        boolean totemsHud = true;
+        boolean useProgressHud = true;
+        boolean worldTimeHud = false;
+        int themeIndex = 0;
     }
 }
