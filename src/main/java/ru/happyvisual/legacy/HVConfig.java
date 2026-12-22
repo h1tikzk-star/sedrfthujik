@@ -12,7 +12,7 @@ public final class HVConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("happyvisual-legacy.json");
     public static boolean hudEnabled = true, fps = true, ping = true, coordinates = true;
-    public static boolean cps = true, keystrokes = true, targetInfo = true, armorHud = true, potionHud = true;
+    public static boolean keystrokes = true, armorHud = true, potionHud = true;
 
     private HVConfig() { }
 
@@ -22,7 +22,7 @@ public final class HVConfig {
             HVConfigData d = GSON.fromJson(reader, HVConfigData.class);
             if (d != null) {
                 hudEnabled=d.hudEnabled; fps=d.fps; ping=d.ping; coordinates=d.coordinates;
-                cps=d.cps; keystrokes=d.keystrokes; targetInfo=d.targetInfo;
+                keystrokes=d.keystrokes;
                 armorHud=d.armorHud; potionHud=d.potionHud;
             }
         } catch (Exception e) {
@@ -45,6 +45,6 @@ public final class HVConfig {
 
     private static final class HVConfigData {
         boolean hudEnabled=true, fps=true, ping=true, coordinates=true;
-        boolean cps=true, keystrokes=true, targetInfo=true, armorHud=true, potionHud=true;
+        boolean keystrokes=true, armorHud=true, potionHud=true;
     }
 }
