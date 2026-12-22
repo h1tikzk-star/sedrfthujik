@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "happyvisual_legacy",
+  "version": "${version}",
+  "name": "HappyVisual Legacy",
+  "description": "A Fabric 1.16.5 compatibility implementation of selected HUD and visual features.",
+  "authors": ["h1tikzk-star"],
+  "environment": "client",
+  "entrypoints": {
+    "client": ["ru.happyvisual.legacy.HappyVisualClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.14",
+    "minecraft": "1.16.5",
+    "java": ">=8",
+    "fabric-api": "*"
+  }
+}
