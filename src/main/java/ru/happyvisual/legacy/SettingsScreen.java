@@ -16,9 +16,7 @@ public final class SettingsScreen extends Screen {
         addToggle(x,y,"FPS",()->HVConfig.fps,v->HVConfig.fps=v); y+=step;
         addToggle(x,y,"Ping",()->HVConfig.ping,v->HVConfig.ping=v); y+=step;
         addToggle(x,y,"Coordinates",()->HVConfig.coordinates,v->HVConfig.coordinates=v); y+=step;
-        addToggle(x,y,"CPS",()->HVConfig.cps,v->HVConfig.cps=v); y+=step;
         addToggle(x,y,"Keystrokes",()->HVConfig.keystrokes,v->HVConfig.keystrokes=v); y+=step;
-        addToggle(x,y,"TargetInfo",()->HVConfig.targetInfo,v->HVConfig.targetInfo=v); y+=step;
         addToggle(x,y,"Armor HUD",()->HVConfig.armorHud,v->HVConfig.armorHud=v); y+=step;
         addToggle(x,y,"Potion HUD",()->HVConfig.potionHud,v->HVConfig.potionHud=v); y+=step;
         addButton(new ButtonWidget(x,Math.min(this.height-26,y+2),200,20,new LiteralText("Save and close"),b->{
